@@ -4,25 +4,24 @@ import java.awt.Color;
 
 import javax.swing.*;
 
-public class GameFrame extends JFrame{
-	int btn_span=200;
-	int w=ChessPanle.row*ChessPanle.grid_span+2*ChessPanle.margin+btn_span;
-	int h=ChessPanle.cow*ChessPanle.grid_span+2*ChessPanle.margin;
+
+public class GameFrame extends JFrame {
+	private static final long serialVersionUID = 1L;
+
 	public GameFrame(String s) {
 		super(s);
-		setSize(w, h);
-
 		setDefaultCloseOperation(EXIT_ON_CLOSE);
-		setLocationRelativeTo(null);
-//		setResizable(false);
 		setBackground(Color.WHITE);
+		ChessPanle p = new ChessPanle();
+		add(p);
+		//按棋盘的 preferredSize 反推窗口大小，否则 JFrame.setSize 会把棋盘最后一行裁掉
+		pack();
+		setResizable(false);
+		setLocationRelativeTo(null);
 	}
-	         
+
 	public static void main(String[] args) {
-		GameFrame f=new GameFrame("������");
-		ChessPanle p=new ChessPanle();
-		f.add(p);
+		GameFrame f = new GameFrame("五子棋 · Five Chess");
 		f.setVisible(true);
 	}
-
 }

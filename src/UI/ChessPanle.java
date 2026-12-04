@@ -15,36 +15,43 @@ import javax.swing.*;
 
 
 public class ChessPanle extends JPanel{
-	static int cow=15;//ÁĞ
-	static int row=15;//ĞĞ
-	static int margin=30;//±ß½ç
+	static int cow=15;//åˆ—
+	static int row=15;//è¡Œ
+	static int margin=30;//è¾¹ç•Œ
 	static int grid_span=35;
-	int w=16*grid_span+2*margin,h=16*grid_span+2*margin+200;
-	//Í¼Æ¬
+	//æ£‹ç›˜ 555 Ã— 555ï¼Œå³ä¾§ç•™ 250 ä½œä¸ºä¿¡æ¯æ 
+	static int toolWidth=250;
+	int w=margin+grid_span*row+toolWidth,h=margin+grid_span*cow;
+	//å›¾ç‰‡
 	BufferedImage img_b,img_w,BackGround,Tool_Bg;
-	//×ø±ê
+	//åæ ‡
 	int m_x,m_y;
 	int cxindex,cyindex;
 	int gcx,gcy;
 	int move_x,move_y;
-	//Æå×Ó
+	//æ£‹å­
 	List<Chesses> chs=new ArrayList<Chesses>();
 	int[][] chessbackground=new int[row][cow];
 	int chesses[][]=new int[cow][row];
 	static int bw;
-	//Ê¤ÀûÌõ¼ş
+	//èƒœåˆ©æ¡ä»¶
 	int bcount=0,wcount=0;
+	//å¯¹å±€ç»“æœï¼šç©ºä¸²è¡¨ç¤ºæœªç»“æŸ
+	String result="";
 	
 	public ChessPanle()  {
 		BackGround=Tool.getImage("/img/BackGround2.jpg");
 		Tool_Bg=Tool.getImage("/img/Tool_bg.jpg");
-//		//³õÊ¼»¯Æå×Ó
-		bw=1;	//ºÚÏÈĞĞ
+//		//åˆå§‹åŒ–æ£‹å­
+		bw=1;	//é»‘å…ˆè¡Œ
 		repaint();
 		setSize(w,h);
 		MouseAdapter M_adapter=new MouseAdapter() {
 			@Override
 			public void mouseClicked(MouseEvent e) {
+				if(!result.isEmpty()) {
+					return;//å¯¹å±€å·²ç»“æŸï¼Œä¸å†è½å­
+				}
 				if(move_x<=margin+14*grid_span&&move_x>=margin&&move_y>=margin&&move_y<=margin+14*grid_span) {
 					m_x=e.getX();
 					m_y=e.getY();
@@ -71,6 +78,10 @@ public class ChessPanle extends JPanel{
 		addMouseListener(M_adapter);
 		addMouseMotionListener(M_adapter);
 	}
+	@Override
+	public java.awt.Dimension getPreferredSize() {
+		return new java.awt.Dimension(w,h);
+	}
 	protected void alignBackGroundChess() {
 		// TODO Auto-generated method stub
 		cxindex=(move_x-margin)/grid_span;
@@ -93,11 +104,11 @@ public class ChessPanle extends JPanel{
 			chess.isClick=true;
 			chs.add(chess);
 			if(s=="black") {
-				chesses[cxindex][cyindex]=1;//ºÚÉ«Îª1
-//				Îå×Ó¼ì²â
+				chesses[cxindex][cyindex]=1;//é»‘è‰²ä¸º1
+//				äº”å­æ£€æµ‹
 				FiveLine(cxindex,cyindex,1);
 			}else {
-				chesses[cxindex][cyindex]=2;//°×É«Îª2
+				chesses[cxindex][cyindex]=2;//ç™½è‰²ä¸º2
 				FiveLine(cxindex,cyindex,2);
 			}
 
@@ -106,136 +117,55 @@ public class ChessPanle extends JPanel{
 		}
 	}
 	private void FiveLine(int x,int y,int index) {
-			//ºáÏò
-			for(int i=0;i<row;i++) {
-				if(chesses[i][y]==index){
-					bcount++;
-//					System.out.println("ºáÏò×î´ó£º"+bcount);
-					if(bcount>=5)
-						winShow(index);
-				}
-				else{
-					bcount=0;
-					
-				}
+		//å››ä¸ªæ–¹å‘ï¼šæ¨ªã€ç«–ã€å·¦ä¸‹-å³ä¸Šã€å·¦ä¸Š-å³ä¸‹ï¼›ä»¥åˆšè½ä¸‹çš„æ£‹å­ä¸ºä¸­å¿ƒå‘ä¸¤è¾¹æ•°
+		int[][] dirs={{1,0},{0,1},{1,1},{1,-1}};
+		for(int[] d:dirs) {
+			int count=1;
+			int i=x+d[0],j=y+d[1];
+			while(i>=0&&i<cow&&j>=0&&j<row&&chesses[i][j]==index) {
+				count++; i+=d[0]; j+=d[1];
 			}
-			//×İÏò
-			for(int i=0;i<cow;i++) {
-				if(chesses[x][i]==index){
-					bcount++;
-//					System.out.println("×İÏò×î´ó£º"+bcount);
-					if(bcount>=5)
-						winShow(index);
-				}
-				else{
-					bcount=0;
-				}
+			i=x-d[0]; j=y-d[1];
+			while(i>=0&&i<cow&&j>=0&&j<row&&chesses[i][j]==index) {
+				count++; i-=d[0]; j-=d[1];
 			}
-			//Ğ±ÏÂ
-			/*
-			 * ÅĞ¶ÏxÓëy´óĞ¡
-			 */
-			if(x==y) {
-				for(int i=0;i<row;i++) {
-					if(chesses[i][i]==index){
-						bcount++;
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
-			}else if(x<y) {
-				for(int i=y-x;i<cow;i++) {
-					if(chesses[i-(y-x)][i]==index){
-						bcount++;
-//						System.out.println("Ğ±·½ÏòÓĞ£º"+bcount);
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
-			}else if(x>y) {
-				for(int i=x-y;i<row;i++) {
-					if(chesses[i][i-(x-y)]==index){
-						bcount++;
-//						System.out.println("Ğ±·½ÏòÓĞ£º"+bcount);
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
+			if(count>=5) {
+				winShow(index);
+				return;
 			}
-			//Ğ±ÉÏ
-			if(x+y==14) {
-				for(int i=0;i<row;i++) {
-					if(chesses[i][row-1-i]==index){
-						bcount++;
-//						System.out.println("Ğ±·½ÏòÓĞ£º"+bcount);
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
-			}
-			if(x+y<14) {
-				for(int i=0;i<=x+y;i++) {
-					if(chesses[i][x+y-i]==index){
-						bcount++;
-//						System.out.println("Ğ±·½ÏòÓĞ£º"+bcount);
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
-			}
-			if(x+y>14) {
-				for(int i=x+y-14;i<=x+y-(x+y-14);i++) {
-					if(chesses[i][x+y-i]==index){
-						bcount++;
-//						System.out.println("Ğ±·½ÏòÓĞ£º"+bcount);
-						if(bcount>=5)
-							winShow(index);
-					}
-					else{
-						bcount=0;
-					}
-				}
-			}
+		}
 	}
 	private void winShow(int index) {
-		if(index==1) {
-			System.out.println("ºÚÉ«Ê¤Àû£¡");
-		}else {
-			System.out.println("°×É«Ê¤Àû£¡");
-		}
+		result=(index==1)?"é»‘æ£‹èƒœåˆ©":"ç™½æ£‹èƒœåˆ©";
+		System.out.println(result+"ï¼");
+		repaint();
 	}
 	@Override
 	public void paint(Graphics g) {
 		super.paint(g);
 		g.drawImage(BackGround, 0, 0, margin+grid_span*row,margin+grid_span*row,null);
 		g.drawImage(Tool_Bg, margin+grid_span*row, 0,250,ChessPanle.cow*ChessPanle.grid_span+2*ChessPanle.margin, null);
-		g.setFont(new Font("ºÚÌå", Font.BOLD, 25));
-		if(bw%2==1)
-			g.drawString(String.valueOf("ºÚĞĞ"), 600, 100);
-		else
-			g.drawString(String.valueOf("°×ĞĞ"), 600, 100);
+		g.setFont(new Font("é»‘ä½“", Font.BOLD, 25));
+		if(result.isEmpty()) {
+			if(bw%2==1)
+				g.drawString(String.valueOf("é»‘è¡Œ"), 600, 100);
+			else
+				g.drawString(String.valueOf("ç™½è¡Œ"), 600, 100);
+		}
+
+		if(!result.isEmpty()) {
+			g.setColor(new Color(178,34,34));
+			g.setFont(new Font("é»‘ä½“", Font.BOLD, 26));
+			g.drawString(result, 588, 150);
+			g.setColor(Color.BLACK);
+		}
 		
-		g.setFont(new Font("ºÚÌå", 0, 15));
-		for(int i=0;i<row;i++) {//ĞĞ
+		g.setFont(new Font("é»‘ä½“", 0, 15));
+		for(int i=0;i<row;i++) {//è¡Œ
 			g.drawLine(margin, margin+i*grid_span, margin+grid_span*(row-1), margin+i*grid_span);
 			g.drawString(String.valueOf(i+1), margin-20,margin+i*grid_span+5 );
 		}
-		for(int i=0;i<cow;i++) {//ÁĞ
+		for(int i=0;i<cow;i++) {//åˆ—
 			g.drawLine(margin+i*grid_span, margin,margin+i*grid_span, margin+(cow-1)*grid_span);
 			g.drawString(String.valueOf((char)(i+65)), margin+i*grid_span,margin-15);
 		}

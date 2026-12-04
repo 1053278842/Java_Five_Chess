@@ -1,0 +1,11 @@
+* text=auto
+
+*.png binary
+*.jpg binary
+*.gif binary
+*.ico binary
+*.jar binary
+*.exe binary
+
+*.ps1 text eol=crlf
+*.sh  text eol=lf
